@@ -1,4 +1,4 @@
-"""dbt v2 support. Holds no imports so it loads without the `v2` extra installed."""
+"""dbt v2 support. Holds no imports so it loads without the `serve` extra installed."""
 
 # Client versions whose protocol behaviour has been checked against these stubs.
 SUPPORTED_CLIENT_VERSIONS = frozenset({"2.0.8"})

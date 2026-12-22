@@ -46,7 +46,7 @@ lakebase = [
     "databricks-sdk>=0.81",
 ]
 
-v2 = [
+serve = [
     "grpcio>=1.81.1",
     "protobuf>=6.33.5",
 ]

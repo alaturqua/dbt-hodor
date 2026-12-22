@@ -201,7 +201,9 @@ def _serve(args: argparse.Namespace) -> int:
     from dbt_hodor.store import open_local_store
 
     if importlib.util.find_spec("grpc") is None:
-        print("dbt-hodor serve needs the v2 extra: pip install 'dbt-hodor[v2]'", file=sys.stderr)
+        print(
+            "dbt-hodor serve needs the serve extra: pip install 'dbt-hodor[serve]'", file=sys.stderr
+        )
         return 2
     from dbt_hodor.v2.server import StateServer
 
@@ -293,7 +295,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     prune.add_argument("--profile")
     prune.add_argument("-t", "--target")
     serve = commands.add_parser(
-        "serve", help="run the local state server for dbt v2 (needs the v2 extra)"
+        "serve", help="run the local state server for dbt v2 (needs the serve extra)"
     )
     serve.add_argument("--project-dir", help="the dbt project (default: DBT_PROJECT_DIR or .)")
     serve.add_argument("--port", type=int, default=50051, help="port on 127.0.0.1 (0: any)")

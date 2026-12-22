@@ -11,10 +11,10 @@ Tests: the server and the request mapping are tested with requests recorded from
 ## Install and start
 
 ```sh
-uvx --from 'dbt-hodor[v2]' dbt-hodor serve
+uvx --from 'dbt-hodor[serve]' dbt-hodor serve
 ```
 
-The `v2` extra installs `grpcio>=1.81.1` and `protobuf>=6.33.5`. Without it, `dbt-hodor serve` exits with a message.
+The `serve` extra installs `grpcio>=1.81.1` and `protobuf>=6.33.5`. Without it, `dbt-hodor serve` exits with a message.
 
 The server listens on `127.0.0.1` and prints the two environment variables dbt reads:
 
