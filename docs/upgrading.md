@@ -4,6 +4,16 @@ What changes for a running project from one release to the next. Each release li
 
 Until 1.0, the settings and the record schema may change in a minor release.
 
+## Unreleased
+
+### Breaking changes
+
+- **The `v2` extra is now called `serve`.** Install dbt v2 support with `dbt-hodor[serve]`. Change `dbt-hodor[v2]` wherever you install it: pip and uv only warn about an extra that does not exist, so the install succeeds without `grpcio`, and `dbt-hodor serve` then exits with a message unless something else installed them. Nothing changes if you do not use `dbt-hodor serve`.
+
+### Fixes
+
+- **dbt-hodor installs with pip 24.2 to 25.3 again.** These versions read the extra name `v2` as a version number and stopped with `InvalidVersion: 'duckdb'`, with or without the extra. 0.4.0, 0.4.1 and 0.5.0 are affected.
+
 ## 0.5.0
 
 ### Behavior changes
@@ -36,7 +46,7 @@ Until 1.0, the settings and the record schema may change in a minor release.
 
 ### New
 
-- **dbt v2.** `dbt-hodor serve` is a local state server that dbt 2.0.8 asks whether to run each node. Install it with the `v2` extra. See [dbt v2](dbt-v2.md).
+- **dbt v2.** `dbt-hodor serve` is a local state server that dbt 2.0.8 asks whether to run each node. Install it with the `v2` extra (`serve` in releases after 0.5.0). See [dbt v2](dbt-v2.md).
 - **State selection, defer and clone on dbt-core.** With `defer_to_target` set, hodor answers `state:` selectors and `--defer` without `--state` from the base target's records, and clones unchanged tables and incremental models from the base target. `allow_clones` and `pre_clone` are read. All three were accepted and ignored before. A `state:` selector that cannot be compared with the base target fails the run. See [Decision rules](how-it-works/decision-rules.md#state-selection).
 - **New reason codes.** `cloned_from_base` and `pre_cloned_from_base` (clones), `same_second_read` and `store_slow` (dbt v2). On dbt v2 the server also answers a clone dbt asks for itself with `clone_registered`, or declines it with `clones_off`.
 

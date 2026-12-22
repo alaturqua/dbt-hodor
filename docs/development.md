@@ -156,7 +156,7 @@ dbt imports every installed top-level module named `dbt_*` that has a `plugins` 
     HODOR_PG_DATABASE=postgres \
     HODOR_PG_SCHEMA=hodor_v2_live \
     HODOR_PG_SSLMODE=disable \
-    uv run --extra postgres --extra v2 pytest -m postgres tests/integration/test_v2_postgres.py
+    uv run --extra postgres --extra serve pytest -m postgres tests/integration/test_v2_postgres.py
     ```
 
     For Lakebase, set `HODOR_PG_ENDPOINT` instead of the host variables, as in the Postgres test above. The test stops the server by creating a stop file that a small launcher watches; it ends the wait of `serve` with `KeyboardInterrupt`, because Windows cannot send Ctrl-C to a child process in its own group. The shutdown that follows is the server's own.

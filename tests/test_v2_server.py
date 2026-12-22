@@ -558,7 +558,7 @@ def test_cli_serve_without_grpc_prints_the_install_hint(tmp_path, monkeypatch, c
         lambda name, *a: None if name == "grpc" else find_spec(name, *a),
     )
     assert main(["serve", "--project-dir", _project(tmp_path), "--port", "0"]) != 0
-    assert "pip install 'dbt-hodor[v2]'" in capsys.readouterr().err
+    assert "pip install 'dbt-hodor[serve]'" in capsys.readouterr().err
 
 
 def test_cli_serve_lets_other_import_errors_raise(tmp_path, monkeypatch):

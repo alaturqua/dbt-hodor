@@ -777,7 +777,7 @@ lakebase = [
 postgres = [
     { name = "psycopg", extra = ["binary"] },
 ]
-v2 = [
+serve = [
     { name = "grpcio" },
     { name = "protobuf" },
 ]
@@ -807,13 +807,13 @@ requires-dist = [
     { name = "databricks-sdk", marker = "extra == 'lakebase'", specifier = ">=0.81" },
     { name = "dbt-core", specifier = ">=1.12,<1.13" },
     { name = "duckdb", marker = "extra == 'duckdb'", specifier = ">=1.0" },
-    { name = "grpcio", marker = "extra == 'v2'", specifier = ">=1.81.1" },
-    { name = "protobuf", marker = "extra == 'v2'", specifier = ">=6.33.5" },
+    { name = "grpcio", marker = "extra == 'serve'", specifier = ">=1.81.1" },
+    { name = "protobuf", marker = "extra == 'serve'", specifier = ">=6.33.5" },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'lakebase'", specifier = ">=3.2" },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'postgres'", specifier = ">=3.2" },
     { name = "sqlglot", specifier = ">=30.22,<31" },
 ]
-provides-extras = ["duckdb", "postgres", "lakebase", "v2"]
+provides-extras = ["duckdb", "postgres", "lakebase", "serve"]
 
 [package.metadata.requires-dev]
 dev = [
