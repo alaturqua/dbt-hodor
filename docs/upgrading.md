@@ -4,7 +4,7 @@ What changes for a running project from one release to the next. Each release li
 
 Until 1.0, the settings and the record schema may change in a minor release.
 
-## Unreleased
+## 0.6.0
 
 ### Breaking changes
 
@@ -46,7 +46,7 @@ Until 1.0, the settings and the record schema may change in a minor release.
 
 ### New
 
-- **dbt v2.** `dbt-hodor serve` is a local state server that dbt 2.0.8 asks whether to run each node. Install it with the `v2` extra (`serve` in releases after 0.5.0). See [dbt v2](dbt-v2.md).
+- **dbt v2.** `dbt-hodor serve` is a local state server that dbt 2.0.8 asks whether to run each node. Install it with the `v2` extra (`serve` from 0.6.0). See [dbt v2](dbt-v2.md).
 - **State selection, defer and clone on dbt-core.** With `defer_to_target` set, hodor answers `state:` selectors and `--defer` without `--state` from the base target's records, and clones unchanged tables and incremental models from the base target. `allow_clones` and `pre_clone` are read. All three were accepted and ignored before. A `state:` selector that cannot be compared with the base target fails the run. See [Decision rules](how-it-works/decision-rules.md#state-selection).
 - **New reason codes.** `cloned_from_base` and `pre_cloned_from_base` (clones), `same_second_read` and `store_slow` (dbt v2). On dbt v2 the server also answers a clone dbt asks for itself with `clone_registered`, or declines it with `clones_off`.
 

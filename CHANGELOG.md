@@ -5,7 +5,27 @@ and the project follows [semantic versioning](https://semver.org).
 
 Until 1.0 the settings and the record schema may change in a minor release.
 
-## Unreleased
+## [0.6.0] - 2026-12-22
+
+### Bug fixes
+
+- **Breaking:** **packaging**: Rename the v2 extra to serve so pip 24.2 to 25.3 can install ([#36](https://github.com/alaturqua/dbt-hodor/issues/36))
+
+### Dependencies
+
+- Bump the python group across 1 directory with 3 updates ([#34](https://github.com/alaturqua/dbt-hodor/issues/34))
+- Bump opentelemetry-api from 1.45.1 to 1.45.2 ([#33](https://github.com/alaturqua/dbt-hodor/issues/33))
+
+### Other
+
+- Add GitHub Sponsors button
+
+### Refactoring
+
+- Move the pure modules into dbt_hodor.core ([#32](https://github.com/alaturqua/dbt-hodor/issues/32))
+
+
+## [0.5.0] - 2026-11-09
 
 ### Correctness: reuse decisions
 
