@@ -46,13 +46,31 @@ def _ddl(args: argparse.Namespace) -> str:
     return ddl
 
 
+def _dbt_flags(args: argparse.Namespace) -> Any:
+    """dbt's flags for these options. dbt parses them, so an unset option gets dbt's own
+    default: DBT_PROJECT_DIR, DBT_PROFILES_DIR, DBT_TARGET, the current folder, ~/.dbt."""
+    from click import ClickException
+    from dbt.cli.flags import Flags, args_to_context
+    from dbt.flags import set_flags
+
+    argv = ["run"]
+    for name in ("project_dir", "profiles_dir", "profile", "target"):
+        if value := getattr(args, name):
+            argv += [f"--{name.replace('_', '-')}", value]
+    try:
+        flags = Flags(args_to_context(argv))
+    except ClickException as exc:
+        raise SystemExit(f"dbt-hodor {args.command}: {exc.format_message()}") from exc
+    set_flags(flags)
+    return flags
+
+
 def _open_store(
     args: argparse.Namespace, command: str = "explain", read_only: bool = True
 ) -> tuple[Any, Any, str, str]:
     """The store of the project and target, found and rendered the way dbt does it."""
     from dbt.adapters.factory import get_adapter, register_adapter
     from dbt.config.runtime import RuntimeConfig, load_profile, load_project
-    from dbt.flags import get_flags, set_from_args
     from dbt.mp_context import get_mp_context
     from dbt_common.context import set_invocation_context
 
@@ -60,11 +78,8 @@ def _open_store(
     from dbt_hodor.session import _profile_settings, open_store
     from dbt_hodor.store import StoreError
 
-    # unset options keep dbt's defaults and DBT_PROJECT_DIR, DBT_PROFILES_DIR, DBT_TARGET
-    given = {k: getattr(args, k) for k in ("project_dir", "profiles_dir", "profile", "target")}
-    set_from_args(argparse.Namespace(**{k: v for k, v in given.items() if v}), None)
+    flags = _dbt_flags(args)
     set_invocation_context(os.environ)  # env_var() in profiles.yml renders only inside one
-    flags = get_flags()
     profile = load_profile(str(flags.PROJECT_DIR), {}, flags.PROFILE, flags.TARGET, None)
     project = load_project(str(flags.PROJECT_DIR), False, profile, {}, require_vars=False)
     config = RuntimeConfig.from_parts(project, profile, flags)
