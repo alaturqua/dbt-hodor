@@ -29,8 +29,8 @@ them you ran, if any.
 
 ## Documentation
 
-- [ ] A new or changed setting is in `docs/configuration.md`, the `README.md` table and the
-      settings table in `docs/guide/index.html`.
+- [ ] A new or changed setting is in `docs/configuration.md` and the settings table in
+      `docs/guide/index.html`.
 - [ ] A new reason code is in `docs/how-it-works/decision-rules.md`.
 
 ## Sign-off
