@@ -118,6 +118,13 @@ dbt imports every installed top-level module named `dbt_*` that has a `plugins` 
 
     The mounted directory holds the catalog file `tests/integration/trino_catalog/iceberg.properties`. Before running the test, check that the server answers: `docker exec hodor-trino trino --execute "select 1"`.
 
+- The test in `tests/integration/test_spark_delta.py` runs hodor's Delta SQL on open-source Spark with Delta Lake in Docker: which changes move a table's data version and which do not (`OPTIMIZE`, `VACUUM`, table properties), and the `delta` state store. It runs no dbt, because dbt-databricks connects to Databricks only. It does not cover view versions and the session values, which read `information_schema.views` and `current_version()`: open-source Spark has neither. The live Databricks tests cover full runs. The client needs Python 3.11 or newer. It is marked `spark` and skipped by default:
+
+    ```sh
+    bash tests/integration/start_spark.sh   # the first start downloads Delta Lake
+    uv run --with pyspark-client==4.2.1 --with "pandas<3" pytest -m spark tests/integration
+    ```
+
 - The live test in `tests/integration/test_snowflake.py` runs real dbt-snowflake builds on a Snowflake account with the state in a local DuckDB file: first run builds, second run reuses, a new source row rebuilds the tables while the unchanged view stays reused, a changed view definition rebuilds the view, `ALTER TABLE ... ADD COLUMN` on a source rebuilds a `select *` table, and a `CREATE OR REPLACE` of a source with the same columns and no rows rebuilds downstream. One source has a quoted lowercase name. A second test in the file runs no dbt: it runs insert, delete, a 0-row update, truncate, merge, `ADD COLUMN`, `COMMENT`, `CREATE OR REPLACE`, CTAS and `SWAP WITH` on one table and checks which part of the data version moves, then checks that a missing table is unknown. It uses key-pair authentication. It is marked `snowflake` and skipped by default, and it skips itself unless all of these variables are set: `HODOR_TEST_SNOWFLAKE_ACCOUNT`, `HODOR_TEST_SNOWFLAKE_USER`, `HODOR_TEST_SNOWFLAKE_PRIVATE_KEY_PATH`, `HODOR_TEST_SNOWFLAKE_ROLE`, `HODOR_TEST_SNOWFLAKE_WAREHOUSE`, `HODOR_TEST_SNOWFLAKE_DATABASE` and `HODOR_TEST_SNOWFLAKE_SCHEMA`. The test creates the schema `<HODOR_TEST_SNOWFLAKE_SCHEMA>_<short uuid>` in that database per run and drops it with `CASCADE` at the end. It runs warehouse queries, which use credits.
 
     ```sh
