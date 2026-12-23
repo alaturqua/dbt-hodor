@@ -7,10 +7,10 @@ import json
 import os
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
-from dbt_hodor.core.config import DAY_MS, IDENT_RE, WAREHOUSE_STORES
+from dbt_hodor.core.config import DAY_MS, IDENT_RE, WAREHOUSE_STORES, Settings, load_settings
 from dbt_hodor.core.records import create_table_sql, lookup_index_sql
 
 
@@ -65,18 +65,12 @@ def _dbt_flags(args: argparse.Namespace) -> Any:
     return flags
 
 
-def _open_store(
-    args: argparse.Namespace, command: str = "explain", read_only: bool = True
-) -> tuple[Any, Any, str, str]:
-    """The store of the project and target, found and rendered the way dbt does it."""
-    from dbt.adapters.factory import get_adapter, register_adapter
+def load_config(args: argparse.Namespace, warn: Callable[[str], None]) -> tuple[Settings, Any]:
+    """hodor's settings and dbt's config of the target, found and rendered as dbt does it."""
     from dbt.config.runtime import RuntimeConfig, load_profile, load_project
-    from dbt.mp_context import get_mp_context
     from dbt_common.context import set_invocation_context
 
-    from dbt_hodor.core.config import load_settings
-    from dbt_hodor.session import _profile_settings, open_store
-    from dbt_hodor.store import StoreError
+    from dbt_hodor.session import _profile_settings
 
     flags = _dbt_flags(args)
     set_invocation_context(os.environ)  # env_var() in profiles.yml renders only inside one
@@ -84,20 +78,36 @@ def _open_store(
     project = load_project(str(flags.PROJECT_DIR), False, profile, {}, require_vars=False)
     config = RuntimeConfig.from_parts(project, profile, flags)
     settings = load_settings(
-        _profile_settings(config),
-        os.environ,
-        lambda m: print(f"dbt-hodor: {m}", file=sys.stderr),
-        adapter_type=config.credentials.type,
+        _profile_settings(config), os.environ, warn, adapter_type=config.credentials.type
     )
+    return settings, config
+
+
+def warehouse_adapter(settings: Settings, config: Any) -> Any:
+    """dbt's own connection when the state table is read through it, else None."""
+    from dbt.adapters.factory import get_adapter, register_adapter
+    from dbt.mp_context import get_mp_context
+
+    if settings.store not in WAREHOUSE_STORES:
+        return None
+    register_adapter(config, get_mp_context())
+    return get_adapter(config)
+
+
+def _open_store(
+    args: argparse.Namespace, command: str = "explain", read_only: bool = True
+) -> tuple[Any, Any, str, str]:
+    """The store of the project and target."""
+    from dbt_hodor.session import open_store
+    from dbt_hodor.store import StoreError
+
+    settings, config = load_config(args, lambda m: print(f"dbt-hodor: {m}", file=sys.stderr))
     if settings.store in WAREHOUSE_STORES and not (settings.database and settings.schema):
         raise SystemExit(
             f"dbt-hodor {command}: the {settings.store} store needs hodor_database and hodor_schema"
         )
-    adapter = None
-    if settings.store in WAREHOUSE_STORES:  # the state table is read through dbt's own connection
-        register_adapter(config, get_mp_context())
-        adapter = get_adapter(config)
     try:
+        adapter = warehouse_adapter(settings, config)
         store = open_store(settings, config, adapter, read_only=read_only)
     except StoreError as exc:
         raise SystemExit(f"dbt-hodor {command}: {exc}") from exc
@@ -309,6 +319,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     prune.add_argument("--profiles-dir")
     prune.add_argument("--profile")
     prune.add_argument("-t", "--target")
+    doctor = commands.add_parser(
+        "doctor",
+        help="check the setup of this project and target; exit code 1 when hodor cannot run",
+    )
+    doctor.add_argument("--project-dir")
+    doctor.add_argument("--profiles-dir")
+    doctor.add_argument("--profile")
+    doctor.add_argument("-t", "--target")
     serve = commands.add_parser(
         "serve", help="run the local state server for dbt v2 (needs the serve extra)"
     )
@@ -328,6 +346,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.command == "serve":
         return _serve(args)
+    if args.command == "doctor":
+        from dbt_hodor.doctor import doctor as check
+
+        text, healthy = check(args)
+        print(text)
+        return 0 if healthy else 1
     handlers = {"explain": _explain, "prune": _prune, "ddl": _ddl}
     print(handlers[args.command](args))
     return 0

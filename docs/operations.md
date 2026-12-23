@@ -23,6 +23,20 @@ Set the mode with `hodor_mode` in `profiles.yml`, with `HODOR_MODE`, or for one 
 
     The check is strong for incremental models: a build with no new input writes no rows. It is weak for `table` models, because `CREATE OR REPLACE` writes a new version with rows even when the content is identical. For tables, shadow mode measures the would-reuse rate but cannot prove each decision.
 
+## Check the setup
+
+`dbt-hodor doctor` checks one target: that dbt can load the project and profile, that the adapter and the state store fit together, the mode, and that the state table can be read. It creates and changes nothing. The exit code is 1 when hodor cannot run.
+
+```text
+$ dbt-hodor doctor
+ok    dbt-hodor <installed version>, dbt-core 1.12.6, sqlglot 30.41.0
+ok    project hodor_demo, target local (duckdb)
+FAIL  hodor is off: store 'delta' needs the databricks adapter, not 'duckdb'; set hodor_store to duckdb or postgres
+hodor cannot run: fix the FAIL lines.
+```
+
+It takes `--project-dir`, `--profiles-dir`, `--profile` and `-t`/`--target` as `explain` does.
+
 ## Why a node was reused or built
 
 `dbt-hodor explain` shows each node of one run with its decision and reason. It also shows the last build that the decision compared with: that build's time and invocation, the code and config hashes then and now, and each upstream data version then and now. It only reads the state table: it runs no dbt command and creates nothing.

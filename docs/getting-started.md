@@ -98,6 +98,8 @@ models:
 
 Declare the source `raw.orders` in `models/sources.yml` and create that table in `warehouse.duckdb`.
 
+Check the setup with `dbt-hodor doctor`: it says what is missing. See [operations](operations.md#check-the-setup).
+
 ### First runs
 
 The default mode is `shadow`: hodor decides and records, but every node builds. Set `HODOR_MODE=on` to let it reuse nodes.
