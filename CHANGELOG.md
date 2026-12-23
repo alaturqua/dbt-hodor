@@ -5,6 +5,21 @@ and the project follows [semantic versioning](https://semver.org).
 
 Until 1.0 the settings and the record schema may change in a minor release.
 
+## [0.8.0] - 2026-12-23
+
+### Dependencies
+
+- Update the trino and snowflake connectors to clear security alerts ([#44](https://github.com/alaturqua/dbt-hodor/issues/44))
+
+### Features
+
+- Keep the state in a local DuckDB file by default on duckdb and snowflake ([#45](https://github.com/alaturqua/dbt-hodor/issues/45))
+
+### Testing
+
+- Run hodor's Delta SQL on open-source Spark with Delta Lake ([#46](https://github.com/alaturqua/dbt-hodor/issues/46))
+
+
 ## [0.7.0] - 2026-12-23
 
 ### Bug fixes
