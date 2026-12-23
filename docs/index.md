@@ -27,7 +27,7 @@ hodor works with dbt-core and with dbt v2; see [dbt-core and dbt v2](dbt-core-vs
 
 !!! warning "Status: early development"
 
-    hodor has end-to-end tests on dbt-duckdb. Live tests ran on a Databricks SQL warehouse (dbt-core, including a clone, and dbt v2) on Trino with the Iceberg connector and on a Lakebase Postgres store. The live test for Snowflake exists, but did not run for the current version. [The test docs](development.md#tests) list what they cover. It has not run in a large production project yet. Before enabling reuse in production, run in shadow mode for at least a week of scheduled runs and review its decisions. See [the rollout guidance](operations.md#rollout). Changes between releases, including the breaking ones, are in [Upgrading](upgrading.md).
+    hodor has end-to-end tests on dbt-duckdb. Live tests ran on a Databricks SQL warehouse (dbt-core, including a clone, and dbt v2), on Trino with the Iceberg connector and on a Lakebase Postgres store. The live test for Snowflake exists, but did not run for the current version. [The test docs](development.md#tests) list what they cover. It has not run in a large production project yet. Before enabling reuse in production, run in shadow mode for at least a week of scheduled runs and review its decisions. See [the rollout guidance](operations.md#rollout). Changes between releases, including the breaking ones, are in [Upgrading](upgrading.md).
 
 ## Why "hodor"
 
@@ -142,20 +142,3 @@ The [Slim CI](slim-ci.md) page has the setup. The [interactive guide](guide/inde
     [:octicons-arrow-right-24: Open the guide](guide/index.html)
 
 </div>
-
-## What is built and what is planned
-
-| Part | State |
-| --- | --- |
-| Decisions for `table`, `incremental` and `view` models, seeds, snapshots and data tests | built, tested end to end on dbt-duckdb |
-| `delta` store and Delta history data versions | built, tested live on a Databricks workspace (`pytest -m databricks`) |
-| `duckdb` store and content fingerprint | built, tested |
-| `dbt-hodor explain` CLI | built, tested end to end on dbt-duckdb; not yet run live on Databricks |
-| `dbt-hodor prune` CLI | built, tested end to end on dbt-duckdb |
-| `postgres` store, Lakebase included | built, tested end to end against Lakebase (`pytest -m postgres`) for the current version |
-| `trino` store and Trino data versions | built; Iceberg tested live on Trino 476 in Docker, Delta Lake connector unit-tested only |
-| Snowflake adapter | built; tested live on Snowflake 10.38, with state in DuckDB or Postgres; not run for the current version |
-| Slim CI: `--defer`, `--favor-state`, environment-neutral hash | built, tested end to end on dbt-duckdb and live on Databricks |
-| `state:` selection, defer and clone from a base target on dbt-core | built, tested end to end on dbt-duckdb; live on Databricks: shallow clone, `pre_clone` and a base table written since its build |
-| dbt v2 state server (`dbt-hodor serve`) | built, tested with requests recorded from dbt 2.0.8, with unit and server tests, and with live tests of dbt 2.0.8 on a Databricks SQL warehouse |
-| PyPI package | [published](https://pypi.org/project/dbt-hodor/) |

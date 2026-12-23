@@ -1,0 +1,75 @@
+name: Install
+
+# Installs the built wheel the way a user does: without uv.lock, with pip and with uv. The CI
+# workflow tests the locked versions and never sees a package that pip cannot install (#35).
+on:
+  push:
+    branches: [main]
+    paths: &package
+      - "src/**"
+      - "pyproject.toml"
+      - "tests/smoke_install.py"
+      - ".github/workflows/install.yml"
+  pull_request:
+    paths: *package
+  schedule:
+    # A new dbt-core, sqlglot or pip release can break an install with no change here.
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: install-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: ${{ matrix.installer }} (${{ matrix.os }}, ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # pip 24.2 to 25.3 parses extra names as versions; both ends of that range.
+          - { os: ubuntu-24.04, python: "3.10", installer: "pip==24.2" }
+          - { os: ubuntu-24.04, python: "3.12", installer: "pip==25.3" }
+          - { os: ubuntu-24.04, python: "3.13", installer: "pip" }
+          - { os: windows-latest, python: "3.12", installer: "pip" }
+          - { os: ubuntu-24.04, python: "3.12", installer: "uv" }
+          # The oldest dbt-core and sqlglot that pyproject.toml allows.
+          - { os: ubuntu-24.04, python: "3.12", installer: "uv lowest" }
+    defaults:
+      run:
+        shell: bash
+    env:
+      INSTALLER: ${{ matrix.installer }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv build --wheel
+      - name: Install the wheel with its duckdb and serve extras, and dbt-duckdb
+        run: |
+          uv venv --seed --clear smoke
+          if [ "$RUNNER_OS" = Windows ]; then bin=smoke/Scripts; else bin=smoke/bin; fi
+          echo "SMOKE_PYTHON=$bin/python" >> "$GITHUB_ENV"
+          # An adapter is the user's own install; lowest-direct needs a floor for it.
+          packages=("$(ls dist/*.whl)[duckdb,serve]" "dbt-duckdb>=1.10")
+          case "$INSTALLER" in
+            uv) uv pip install --python "$bin/python" "${packages[@]}" ;;
+            "uv lowest")
+              # lowest-direct lowers only what is named here, so name what pyproject.toml names.
+              uv pip install --python "$bin/python" --resolution lowest-direct \
+                -r pyproject.toml --extra duckdb --extra serve "${packages[@]}"
+              ;;
+            *)
+              "$bin/python" -m pip install --upgrade "$INSTALLER"
+              "$bin/python" -m pip install "${packages[@]}"
+              ;;
+          esac
+      - name: Build a project twice and see the second run reuse it
+        run: '"$SMOKE_PYTHON" tests/smoke_install.py'
