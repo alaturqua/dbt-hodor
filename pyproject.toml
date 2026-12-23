@@ -94,8 +94,9 @@ ignore_errors = true
 dev = [
     "dbt-databricks==1.13.0",
     "dbt-duckdb>=1.11.1",
-    "dbt-trino==1.11.0",
-    "dbt-snowflake==1.12.5",
+    # Python 3.11 and newer only: the fixed trino and snowflake connectors dropped 3.10.
+    "dbt-trino==1.11.0; python_version >= '3.11'",
+    "dbt-snowflake==1.12.5; python_version >= '3.11'",
     "duckdb>=1.0",
     "git-cliff>=2.6",
     "grpcio>=1.81.1",
