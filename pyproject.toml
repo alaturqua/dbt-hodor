@@ -57,12 +57,13 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-m 'not benchmark and not databricks and not postgres and not trino and not snowflake and not dbt_v2'"
+addopts = "-m 'not benchmark and not databricks and not postgres and not trino and not snowflake and not dbt_v2 and not spark'"
 markers = [
     "benchmark: performance benchmarks, run with -m benchmark",
     "databricks: live tests against a Databricks workspace, run with -m databricks",
     "postgres: live tests against Postgres or Lakebase, run with -m postgres",
     "trino: live tests against a Trino container, run with -m trino",
+    "spark: hodor's Delta SQL on a Spark container with Delta Lake, run with -m spark",
     "snowflake: live tests against a Snowflake account, run with -m snowflake",
     "dbt_v2: live tests of dbt v2 (dbt-oss) on Databricks, run with -m dbt_v2",
 ]

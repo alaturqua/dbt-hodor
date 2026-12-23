@@ -133,6 +133,34 @@ jobs:
           uv run pytest -q -m trino tests/integration/test_trino_iceberg.py -rs | tee out.txt
           ! grep -q "skipped" out.txt
 
+  spark:
+    # hodor's Delta SQL on open-source Spark with Delta Lake. No dbt: dbt-databricks connects to
+    # Databricks only.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --group dev --python 3.12
+      - name: Start Spark
+        run: |
+          bash tests/integration/start_spark.sh
+          for i in $(seq 1 60); do
+            docker logs hodor-spark 2>&1 | grep -q "Spark Connect server started" && exit 0
+            sleep 3
+          done
+          docker logs hodor-spark
+          exit 1
+      - name: Delta SQL on Spark
+        # The test skips itself when no server answers, and a skip must not pass here.
+        run: |
+          set -o pipefail
+          uv run --python 3.12 --with pyspark-client==4.2.1 --with "pandas<3" \
+            pytest -q -m spark tests/integration/test_spark_delta.py -rs | tee out.txt
+          ! grep -q "skipped" out.txt
+
   build:
     # Packaging only needs checking once a change lands, not on every push to a branch. The
     # release workflow builds again from the tag anyway.
