@@ -5,6 +5,29 @@ and the project follows [semantic versioning](https://semver.org).
 
 Until 1.0 the settings and the record schema may change in a minor release.
 
+## [0.7.0] - 2026-12-23
+
+### Bug fixes
+
+- Explain and prune run without --project-dir and --profiles-dir ([#39](https://github.com/alaturqua/dbt-hodor/issues/39))
+
+### Build and CI
+
+- Install the wheel with pip and uv and run a project with it ([#40](https://github.com/alaturqua/dbt-hodor/issues/40))
+
+### Dependencies
+
+- Bump sqlparse from 0.6.0 to 0.6.1 ([#37](https://github.com/alaturqua/dbt-hodor/issues/37))
+
+### Documentation
+
+- Shorten the README and the design page, link instead of repeating ([#42](https://github.com/alaturqua/dbt-hodor/issues/42))
+
+### Features
+
+- Add dbt-hodor doctor, which checks the setup ([#41](https://github.com/alaturqua/dbt-hodor/issues/41))
+
+
 ## [0.6.0] - 2026-12-22
 
 ### Bug fixes
