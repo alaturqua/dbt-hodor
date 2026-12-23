@@ -1,6 +1,6 @@
 # duckdb
 
-For local development and tests. Status: built and tested.
+The default store on the `duckdb` and `snowflake` adapters. For local development and tests. Status: built and tested.
 
 - One file, default `.hodor/state.duckdb`. It needs the `duckdb` package (`pip install dbt-hodor[duckdb]`).
 - hodor creates the file, the schema (default `main`) and the table on first use.

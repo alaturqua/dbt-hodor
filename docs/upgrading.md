@@ -4,6 +4,12 @@ What changes for a running project from one release to the next. Each release li
 
 Until 1.0, the settings and the record schema may change in a minor release.
 
+## Not released yet
+
+### Behavior changes
+
+- **`duckdb` is the default store on the `duckdb` and `snowflake` adapters.** Before, the default there was `delta`, which turned hodor off. A target without `hodor_store` now runs hodor in shadow mode: every node builds as before, and hodor writes its records to `.hodor/state.duckdb` in the project. If the target sets `hodor_mode: on`, nodes are reused from the second run. Add `.hodor/` to `.gitignore`, or set `hodor_mode: off` to keep hodor off. It needs `pip install "dbt-hodor[duckdb]"`; without the package hodor warns and everything builds. A `hodor_store` you set still wins.
+
 ## 0.7.0
 
 No breaking changes. Nothing rebuilds because of this upgrade.
