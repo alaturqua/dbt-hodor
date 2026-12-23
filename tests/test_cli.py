@@ -52,9 +52,10 @@ def test_ddl_trino(capsys):
         main(["ddl", "--store", "trino", "--schema", "ops"])
 
 
-def test_explain_renders_env_var_in_a_new_process(tmp_path):
+@pytest.mark.parametrize("given", [(), ("--project-dir",), ("--profiles-dir",)])
+def test_explain_renders_env_var_in_a_new_process(tmp_path, given):
     # dbt renders env_var only inside an invocation context: a fresh `dbt-hodor explain`
-    # process has none unless the CLI sets one
+    # process has none unless the CLI sets one. Options left out get dbt's defaults.
     import os
     import subprocess
     import sys
@@ -75,9 +76,14 @@ def test_explain_renders_env_var_in_a_new_process(tmp_path):
         CLI_STATE=str(tmp_path / "state.duckdb"),
     )
     code = "import sys; from dbt_hodor.cli import main; sys.exit(main(sys.argv[1:]))"
-    args = ["explain", "--project-dir", str(tmp_path), "--profiles-dir", str(tmp_path)]
+    args = ["explain", *(part for option in given for part in (option, str(tmp_path)))]
     proc = subprocess.run(
-        [sys.executable, "-c", code, *args], env=env, capture_output=True, text=True, timeout=120
+        [sys.executable, "-c", code, *args],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
     )
     # rendered: the store at CLI_STATE opens, and holds no records yet
     assert "no records for p/dev" in proc.stderr, proc.stderr[-1500:]
