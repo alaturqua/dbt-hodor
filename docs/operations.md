@@ -31,7 +31,8 @@ Set the mode with `hodor_mode` in `profiles.yml`, with `HODOR_MODE`, or for one 
 $ dbt-hodor doctor
 ok    dbt-hodor <installed version>, dbt-core 1.12.6, sqlglot 30.41.0
 ok    project hodor_demo, target local (duckdb)
-FAIL  hodor is off: store 'delta' needs the databricks adapter, not 'duckdb'; set hodor_store to duckdb or postgres
+note  mode shadow: hodor decides and records, but every node builds. Set hodor_mode: on to reuse nodes
+FAIL  store duckdb needs duckdb: pip install 'dbt-hodor[duckdb]'
 hodor cannot run: fix the FAIL lines.
 ```
 

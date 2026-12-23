@@ -27,16 +27,14 @@ hodor_demo:
       path: warehouse.duckdb
       schema: main
       threads: 2
-      hodor_store: duckdb          # state goes to a local DuckDB file
-      hodor_path: .hodor/state.duckdb
-      # state table: main.hodor_state in .hodor/state.duckdb
+      # state goes to a local DuckDB file: main.hodor_state in .hodor/state.duckdb
 ```
 
 The [local quickstart](../getting-started.md#local-quickstart-on-duckdb) builds a project on this profile.
 
 ## State store
 
-The default store, `delta`, turns hodor off, so set `hodor_store` to [`duckdb`](../stores/duckdb.md) or [`postgres`](../stores/postgres.md). See [State stores](../stores/index.md).
+The default store is [`duckdb`](../stores/duckdb.md), a local file. The other store is [`postgres`](../stores/postgres.md). See [State stores](../stores/index.md).
 
 ## Data version
 

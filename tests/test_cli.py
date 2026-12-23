@@ -107,7 +107,8 @@ def test_ddl_duckdb_prints_no_index(capsys):
 @pytest.mark.parametrize(
     ("settings", "code", "expected"),
     [
-        ({}, 1, "set hodor_store to duckdb or postgres"),
+        ({}, 0, "store duckdb: the first run creates"),
+        ({"hodor_store": "delta"}, 1, "set hodor_store to duckdb or postgres"),
         ({"hodor_store": "postgres"}, 1, "FAIL  store 'postgres' needs"),
         ({"hodor_store": "duckdb"}, 0, "note  mode shadow"),
         ({"hodor_store": "duckdb"}, 0, "the first run creates"),

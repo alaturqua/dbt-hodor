@@ -140,10 +140,11 @@ def test_explicit_store_wins_over_the_adapter_default(monkeypatch):
     assert stores == ["duckdb"]
 
 
-def test_unset_store_on_duckdb_stays_off(monkeypatch):
-    result, created, _ = _create_with_profile(monkeypatch, "duckdb", database="c", schema="s")
-    assert result is None
-    assert created == []
+@pytest.mark.parametrize("adapter_type", ["duckdb", "snowflake"])
+def test_unset_store_is_a_local_duckdb_file(monkeypatch, adapter_type):
+    result, _, stores = _create_with_profile(monkeypatch, adapter_type, path=":memory:")
+    assert result is not None
+    assert stores == ["duckdb"]
 
 
 def _create(monkeypatch, flags):

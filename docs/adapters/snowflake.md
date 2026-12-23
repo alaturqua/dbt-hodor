@@ -20,7 +20,7 @@ hodor on `dbt-snowflake`, tested with `dbt-snowflake` 1.12.4. The live test pass
 
 ## Profile
 
-On the `snowflake` adapter the default store, `delta`, turns hodor off, so set `hodor_store` to `duckdb` or `postgres`. The `snowflake` adapter has no state store of its own yet. A `profiles.yml` entry with key-pair authentication and the state in a local DuckDB file, with placeholder values:
+A `profiles.yml` entry with key-pair authentication, with placeholder values. The state goes to a local DuckDB file, `.hodor/state.duckdb`:
 
 ```yaml
 hodor_demo:
@@ -36,13 +36,11 @@ hodor_demo:
       database: <database>
       schema: demo
       threads: 2
-      hodor_store: duckdb
-      hodor_path: .hodor/state.duckdb
 ```
 
 ## State store
 
-The default store, `delta`, turns hodor off, so set `hodor_store` to [`duckdb`](../stores/duckdb.md) or [`postgres`](../stores/postgres.md). The `snowflake` adapter has no state store of its own yet. The `postgres` store uses its own connection and was not run together with Snowflake. See [State stores](../stores/index.md).
+The default store is [`duckdb`](../stores/duckdb.md), a local file. A run finds its earlier records only if that file is still there, so a CI job or a container that starts empty builds everything. Keep the file between runs, or use `postgres`. The `snowflake` adapter has no state store of its own yet. The `postgres` store uses its own connection and was not run together with Snowflake. See [State stores](../stores/index.md).
 
 ## Data version
 
@@ -61,7 +59,7 @@ A plain read moves nothing. The live lifecycle test also builds with dbt through
 - **Unknown:** no matching base table, more than one match, a dynamic, hybrid or Iceberg table (the query leaves them out, because their change tokens were not tested; an account where `is_dynamic`, `is_hybrid` or `is_iceberg` is empty gets no match and one where a column is missing gets a query error, so every table builds), a null or non-integer value, or an error from `SYSTEM$LAST_CHANGE_COMMIT_TIME` (for example a missing table). Dependents build.
 - **Views:** a view is hashed from its definition in `<database>.information_schema.views`. Two views whose names differ only in case give an unknown version, on every adapter.
 - **Not supported:** stages and `@stage` reads are untraceable inputs, so the node builds. The `dynamic_table` materialization is unsupported, so those models always build.
-- **State store:** on the `snowflake` adapter the state store can be `duckdb` or `postgres`. The default, `delta`, turns hodor off. The live tests use `duckdb`; the `postgres` store uses its own connection and was not run together with Snowflake.
+- **State store:** on the `snowflake` adapter the state store can be `duckdb` or `postgres`. The default is `duckdb`, which the live tests use; the `postgres` store uses its own connection and was not run together with Snowflake.
 
 ## Clones and dbt v2
 

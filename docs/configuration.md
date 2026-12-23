@@ -41,7 +41,7 @@ Set them as keys on the active `profiles.yml` target. An environment variable ov
 | Profile key | Env var | Default | Values |
 | --- | --- | --- | --- |
 | `hodor_mode` | `HODOR_MODE` | `shadow` | `off`, `shadow`, `on` |
-| `hodor_store` | `HODOR_STORE` | `trino` on the `trino` adapter, `delta` on every other adapter | `delta`, `duckdb`, `postgres` (alias `lakebase`), `trino`. `delta` needs the `databricks` adapter and `trino` needs the `trino` adapter; with any other pairing hodor is off for the run. On `duckdb`, set `duckdb` or `postgres`. An unknown value warns and uses the adapter's default. |
+| `hodor_store` | `HODOR_STORE` | `delta` on `databricks`, `trino` on `trino`, `duckdb` on `duckdb` and `snowflake` | `delta`, `duckdb`, `postgres` (alias `lakebase`), `trino`. `delta` needs the `databricks` adapter and `trino` needs the `trino` adapter; with any other pairing hodor is off for the run. An unknown value warns and uses the adapter's default. |
 | `hodor_database` | `HODOR_DATABASE` | the target's `catalog` (or `database`), for `delta` and `trino` only | Databricks or Trino catalog, or Postgres database. Required for `postgres`: a Postgres database is unrelated to the dbt target, so it has no default. Not used by `duckdb` |
 | `hodor_schema` | `HODOR_SCHEMA` | none for `delta`, `trino` and `postgres` (required); `main` for `duckdb` | schema name |
 | `hodor_table` | `HODOR_TABLE` | `hodor_state` | table name |

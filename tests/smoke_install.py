@@ -15,7 +15,7 @@ PROFILE = """\
 smoke:
   target: dev
   outputs:
-    dev: {type: duckdb, path: warehouse.duckdb, hodor_mode: "on", hodor_store: duckdb}
+    dev: {type: duckdb, path: warehouse.duckdb, hodor_mode: "on"}
 """
 
 

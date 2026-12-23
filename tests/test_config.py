@@ -284,7 +284,6 @@ def test_invalid_table_falls_back_to_default():
     [
         (None, "delta"),
         ("databricks", "delta"),
-        ("duckdb", "delta"),  # kept: the runtime turns delta off on a non-databricks adapter
         ("trino", "trino"),
     ],
 )
@@ -303,6 +302,13 @@ def test_explicit_store_wins_over_the_adapter(adapter_type):
     profile = {"hodor_schema": "s", "database": "c"}
     env = {"HODOR_STORE": "trino"}
     assert load_settings(profile, env, pytest.fail, adapter_type=adapter_type).store == "trino"
+
+
+@pytest.mark.parametrize("adapter_type", ["duckdb", "snowflake"])
+def test_the_duckdb_store_is_the_default_and_needs_no_setting(adapter_type):
+    settings = load_settings({"database": "c"}, {}, pytest.fail, adapter_type=adapter_type)
+    assert (settings.store, settings.schema, settings.mode) == ("duckdb", "main", "shadow")
+    assert settings.path == ".hodor/state.duckdb"
 
 
 def test_invalid_store_falls_back_to_the_adapter_default():

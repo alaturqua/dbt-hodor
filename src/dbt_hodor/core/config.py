@@ -34,7 +34,7 @@ MODES = ("off", "shadow", "on")
 STORES = ("delta", "duckdb", "postgres", "trino")
 WAREHOUSE_STORES = ("delta", "trino")  # stores in the target's own catalog, read through dbt
 # The store when hodor_store is unset, by adapter type. Other adapters get delta.
-_ADAPTER_STORES = {"trino": "trino"}
+_ADAPTER_STORES = {"trino": "trino", "duckdb": "duckdb", "snowflake": "duckdb"}
 _STORE_ALIASES = {"lakebase": "postgres"}  # Lakebase is Postgres; the store code is the same
 # One name part (database, schema or table). Stores always quote it.
 IDENT_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_-]*$")
@@ -255,7 +255,8 @@ def load_settings(
     """Read `hodor_<name>` settings (profile keys, overlaid with `--vars` by the caller);
     `HODOR_<NAME>` env vars override them.
 
-    hodor_store defaults by adapter type: trino gets trino, any other adapter delta.
+    hodor_store defaults by adapter type: trino gets trino, duckdb and snowflake get duckdb,
+    any other adapter delta.
     hodor_database defaults to the target's own catalog (Databricks, Trino) or database.
     """
     raw: dict[str, object] = {}

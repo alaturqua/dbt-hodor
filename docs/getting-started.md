@@ -36,8 +36,8 @@ Your adapter is not a dependency of hodor. hodor supports the `databricks`, `duc
 | --- | --- | --- | --- |
 | [Databricks](adapters/databricks.md) | `dbt-databricks` | `delta` | `pip install dbt-hodor dbt-databricks` |
 | [Trino](adapters/trino.md) | `dbt-trino` | `trino` | `pip install dbt-hodor dbt-trino` |
-| [Snowflake](adapters/snowflake.md) | `dbt-snowflake` | `delta`, which turns hodor off; set `duckdb` or `postgres` | `pip install "dbt-hodor[duckdb]" dbt-snowflake` |
-| [DuckDB](adapters/duckdb.md) | `dbt-duckdb` | `delta`, which turns hodor off; set `duckdb` or `postgres` | `pip install "dbt-hodor[duckdb]" dbt-duckdb` |
+| [Snowflake](adapters/snowflake.md) | `dbt-snowflake` | `duckdb`, a local file | `pip install "dbt-hodor[duckdb]" dbt-snowflake` |
+| [DuckDB](adapters/duckdb.md) | `dbt-duckdb` | `duckdb`, a local file | `pip install "dbt-hodor[duckdb]" dbt-duckdb` |
 
 Extras are for state stores outside the warehouse: `duckdb` adds the `duckdb` package that the local state store needs, and `postgres` and `lakebase` add the Postgres drivers. See [State stores](stores/index.md) and [Adapters](adapters/index.md).
 
@@ -58,8 +58,7 @@ hodor_demo:
       path: warehouse.duckdb
       schema: main
       threads: 2
-      hodor_store: duckdb          # state goes to a local DuckDB file
-      hodor_path: .hodor/state.duckdb
+      # state goes to a local DuckDB file, .hodor/state.duckdb
 ```
 
 `dbt_project.yml`:

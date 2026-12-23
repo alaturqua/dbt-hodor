@@ -84,7 +84,6 @@ my_project:
     local:
       type: duckdb
       path: dev.duckdb
-      hodor_store: duckdb
       # state table: main.hodor_state in .hodor/state.duckdb
 ```
 
