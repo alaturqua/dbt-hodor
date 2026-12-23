@@ -102,3 +102,76 @@ def test_ddl_postgres_prints_the_lookup_index(capsys):
 def test_ddl_duckdb_prints_no_index(capsys):
     main(["ddl", "--store", "duckdb"])
     assert "INDEX" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("settings", "code", "expected"),
+    [
+        ({}, 1, "set hodor_store to duckdb or postgres"),
+        ({"hodor_store": "postgres"}, 1, "FAIL  store 'postgres' needs"),
+        ({"hodor_store": "duckdb"}, 0, "note  mode shadow"),
+        ({"hodor_store": "duckdb"}, 0, "the first run creates"),
+        ({"hodor_store": "duckdb", "hodor_mode": "off"}, 0, "note  mode off"),
+        ({"hodor_store": "duckdb", "hodor_path": "wh.txt"}, 1, "FAIL  store duckdb: cannot open"),
+        ({"hodor_store": "duckdb", "hodor_path": "empty.duckdb"}, 0, "no readable state table"),
+        ({"hodor_store": "duckdb", "hodor_path": "state.duckdb"}, 0, "no records of this project"),
+        ({"hodor_store": "duckdb", "hodor_lookback_days": 0}, 0, "note  invalid"),
+        ({"type": "nope"}, 1, "dbt cannot load the project or the profile"),
+    ],
+)
+def test_doctor(tmp_path, monkeypatch, capsys, settings, code, expected):
+    import json
+
+    duckdb = pytest.importorskip("duckdb")
+    pytest.importorskip("dbt.adapters.duckdb")
+    from dbt_hodor.store.duckdb import DuckDBStore
+
+    for name in ("HODOR_MODE", "HODOR_STORE", "HODOR_PATH"):
+        monkeypatch.delenv(name, raising=False)
+    (tmp_path / "wh.txt").write_text("not a database" * 1000)
+    duckdb.connect(str(tmp_path / "empty.duckdb")).close()
+    DuckDBStore(str(tmp_path / "state.duckdb")).close()
+    (tmp_path / "dbt_project.yml").write_text('name: p\nversion: "1.0"\nprofile: p\n')
+    target = {"type": "duckdb", "path": "wh.duckdb", **settings}
+    (tmp_path / "profiles.yml").write_text(
+        json.dumps({"p": {"target": "dev", "outputs": {"dev": target}}})
+    )
+    before = {p.name for p in tmp_path.iterdir()}
+    args = ["doctor", "--project-dir", str(tmp_path), "--profiles-dir", str(tmp_path)]
+    assert main(args) == code
+    out = capsys.readouterr().out
+    assert expected in out
+    assert "hodor_schema" not in out or "postgres" in str(settings)  # no hint at a wrong setting
+    assert {p.name for p in tmp_path.iterdir()} - before <= {"logs"}  # creates no state
+
+
+@pytest.mark.parametrize(
+    ("fails_on", "expected"),
+    [
+        ("select 1", ("FAIL", "cannot query the warehouse: denied")),
+        ("DESCRIBE", ("note", "hodor creates the table, but not the schema")),
+        (None, ("ok  ", "readable, no records")),
+    ],
+)
+def test_doctor_checks_a_warehouse_store(monkeypatch, fails_on, expected):
+    from types import SimpleNamespace
+
+    from dbt_hodor import cli, doctor, providers, session
+    from dbt_hodor.core.config import Settings
+
+    sent = []
+
+    def execute(sql):
+        sent.append(sql)
+        if fails_on == "select 1" or (fails_on and sql != "select 1"):
+            raise RuntimeError("denied")
+        return []
+
+    monkeypatch.setattr(cli, "warehouse_adapter", lambda settings, config: object())
+    monkeypatch.setattr(providers, "store_executor", lambda adapter: execute)
+    monkeypatch.setattr(session, "store_executor", lambda adapter: execute)
+    config = SimpleNamespace(project_root=".", project_name="p", target_name="dev")
+    settings = Settings(mode="on", store="delta", database="c", schema="ops")
+    status, text = doctor._check_store(settings, config)
+    assert status == expected[0] and expected[1] in text
+    assert not any(sql.lstrip().upper().startswith(("CREATE", "ALTER", "INSERT")) for sql in sent)

@@ -143,25 +143,30 @@ def full_refresh(node: Any) -> bool:
     return bool(getattr(get_flags(), "FULL_REFRESH", False))
 
 
-def provider_class_for(adapter_type: str, store: str) -> type[Provider] | None:
-    """The provider for this adapter, or None (with a warning) when hodor must be off."""
-    provider_class = PROVIDERS.get(adapter_type)
-    if provider_class is None:
-        warn(f"dbt-hodor is off: adapter {adapter_type!r} is not supported")
-        return None
+def store_problem(adapter_type: str, store: str) -> str | None:
+    """Why hodor must be off with this adapter and store, or None."""
+    if adapter_type not in PROVIDERS:
+        return f"adapter {adapter_type!r} is not supported"
     if store == "delta" and adapter_type != "databricks":
-        warn(
-            f"dbt-hodor is off: store 'delta' needs the databricks adapter, not "
+        return (
+            f"store 'delta' needs the databricks adapter, not "
             f"{adapter_type!r}; set hodor_store to duckdb or postgres"
         )
-        return None
     if store == "trino" and adapter_type != "trino":
-        warn(
-            f"dbt-hodor is off: store 'trino' needs the trino adapter, not "
+        return (
+            f"store 'trino' needs the trino adapter, not "
             f"{adapter_type!r}; set hodor_store to delta, duckdb or postgres"
         )
+    return None
+
+
+def provider_class_for(adapter_type: str, store: str) -> type[Provider] | None:
+    """The provider for this adapter, or None (with a warning) when hodor must be off."""
+    problem = store_problem(adapter_type, store)
+    if problem:
+        warn(f"dbt-hodor is off: {problem}")
         return None
-    return provider_class
+    return PROVIDERS[adapter_type]
 
 
 def _view_hash(analysis: SqlAnalysis) -> str:
