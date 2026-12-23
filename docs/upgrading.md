@@ -4,6 +4,18 @@ What changes for a running project from one release to the next. Each release li
 
 Until 1.0, the settings and the record schema may change in a minor release.
 
+## 0.7.0
+
+No breaking changes. Nothing rebuilds because of this upgrade.
+
+### New
+
+- **`dbt-hodor doctor`** checks the setup of a project and says what is missing. See [Operations](operations.md#check-the-setup).
+
+### Fixes
+
+- **`dbt-hodor explain` and `dbt-hodor prune` run without `--project-dir` and `--profiles-dir` again.** They stopped with `AttributeError: 'Flags' object has no attribute 'PROJECT_DIR'` (or `PROFILES_DIR`) unless both were given. All releases up to 0.6.0 have this code.
+
 ## 0.6.0
 
 ### Breaking changes
